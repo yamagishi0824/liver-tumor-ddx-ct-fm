@@ -93,16 +93,19 @@ python scripts/analysis/fig_score_dist.py                 # Figure 3
 
 ## Citation
 
-If you use this code, please cite our preprint (arXiv):
+If you use this code, please cite our preprint:
 
-> [Authors]. How Well Do Generalist CT Foundation Models Differentiate Liver Tumors? arXiv:[to be added] [preprint]. [year].
+> Yamagishi Y, Kikuchi T, Hanaoka S, Yoshikawa T, Abe O. Generalist CT Foundation Models for Liver Tumor Differentiation: Zero-Shot Evaluation and Linear Probing. arXiv:2611.24122 [preprint]. 2026. https://doi.org/10.48550/arXiv.2611.24122
 
 ```bibtex
-@misc{liver_tumor_ddx_ct_fm,
-  title         = {How Well Do Generalist CT Foundation Models Differentiate Liver Tumors?},
-  author        = {[Authors]},
-  year          = {[year]},
-  eprint        = {[to be added]},
-  archivePrefix = {arXiv}
+@misc{yamagishi2026generalist,
+  title         = {Generalist CT Foundation Models for Liver Tumor Differentiation: Zero-Shot Evaluation and Linear Probing},
+  author        = {Yamagishi, Yosuke and Kikuchi, Tomohiro and Hanaoka, Shouhei and Yoshikawa, Takeharu and Abe, Osamu},
+  year          = {2026},
+  eprint        = {2611.24122},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  doi           = {10.48550/arXiv.2611.24122},
+  url           = {https://arxiv.org/abs/2611.24122}
 }
 ```
