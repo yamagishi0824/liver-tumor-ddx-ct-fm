@@ -89,7 +89,14 @@ python scripts/analysis/fig_score_dist.py                 # Figure 3
 - RADAR input: volumes are reoriented from LPS (dataset) to LAS to match the official demonstration case.
 - Each model accepts a single phase; phases are processed independently, and "4-phase" features are concatenations.
 - Tumor masks provided with the dataset are not used.
-- The RADAR code is licensed CC BY-NC-SA 4.0 by its authors; the patch in `patches/` modifies that code and is subject to the same license.
+
+## License
+
+This repository is licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/); see [LICENSE](LICENSE).
+
+- The patch in `patches/` modifies the RADAR code, which is licensed CC BY-NC-SA 4.0 by its authors, and is subject to the same license.
+- Merlin is licensed under the MIT License by its authors and is not redistributed here.
+- Model weights and datasets are not included; obtain them from their original sources under their own terms.
 
 ## Citation
 
