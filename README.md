@@ -1,11 +1,14 @@
 # Liver tumor differentiation with generalist CT foundation models
 
 Code for evaluating two generalist CT foundation models, **RADAR** and **Merlin**, on the differential diagnosis of
-liver tumors at multiphase contrast-enhanced CT (public MCT-LTDiag dataset; HCC, ICC, BCLM, CRLM, HH; 517 cases):
+liver tumors at multiphase contrast-enhanced CT (public MCT-LTDiag dataset; HCC, ICC, BCLM, CRLM, HH; 517 cases),
+with external evaluation in the public LiMT dataset (arterial phase; 82 scans with a single tumor type):
 
 1. **Zero-shot** evaluation using the existing model outputs (RADAR finding scores, Merlin phecode probabilities).
 2. **Linear probing**: L2-regularized logistic regression on frozen image features
    (stratified fivefold cross-validation repeated five times, nested selection of the regularization strength).
+3. **External evaluation** in LiMT (primary liver cancer, metastasis, HH): the arterial phase classifier trained on all
+   MCT-LTDiag cases applied unchanged, and after cross-validated local recalibration of its output probabilities.
 
 No data, model weights, or results are included in this repository.
 
@@ -14,6 +17,7 @@ No data, model weights, or results are included in this repository.
 | Resource | Source |
 |---|---|
 | MCT-LTDiag dataset (CC0) | Harvard Dataverse, doi:10.7910/DVN/S3RW15 |
+| LiMT dataset | Available from its developers as described in the dataset publication (doi:10.1109/JBHI.2025.3637798) |
 | RADAR code and weights | https://github.com/alibaba-damo-academy/damo-radar (pretrained checkpoint `checkpoint_radar_pretrain.pth`) |
 | Merlin | `pip install merlin-vlm` (weights: `stanfordmimi/Merlin` on Hugging Face) |
 | Merlin phecode list | `documentation/phenotypes.csv` in https://github.com/StanfordMIMI/Merlin |
@@ -26,6 +30,7 @@ scripts/
     download_mctltdiag.sh    # download all case tars from Dataverse (resumable); needs tar_ids.txt ("<fileId> <name>.tar")
     prep_mctlt.py            # extract 4 phases from case tars and reorient to LAS (RADAR input)
     reorient_dir.py          # parallel LAS reorientation of already-extracted NIfTIs
+    prep_limt.py             # LiMT: reorient arterial phase volumes to LAS (input for RADAR and Merlin)
   inference/
     radar_feat.pbs           # RADAR inference (4 phases) saving scores + liver organ features (PBS job)
     miyabi_infer.pbs         # RADAR inference without feature saving (scores only)
@@ -38,6 +43,9 @@ scripts/
     fig_delta.py             # Figure 1: changes in sensitivity, specificity, F1, and AUC
     fig_confusion.py         # Figure 2: confusion matrices
     fig_score_dist.py        # Figure 3: RADAR zero-shot scores and linear-probe probabilities by true tumor type
+    limt_eval.py             # LiMT external evaluation, RADAR: zero-shot, transferred, recalibrated (Table 2)
+    limt_eval_merlin.py      # LiMT external evaluation, Merlin: zero-shot (PLC vs metastasis), transferred, recalibrated (Table 2)
+    fig_limt.py              # Figure 4: LiMT confusion matrices
 patches/
   radar_inference_save_organ_features.patch   # minimal change to RADAR's inference_demo.py
 ```
@@ -82,6 +90,16 @@ python scripts/analysis/eval_delta.py pvp                 # same with PVP featur
 python scripts/analysis/fig_delta.py                      # Figure 1
 python scripts/analysis/fig_confusion.py                  # Figure 2
 python scripts/analysis/fig_score_dist.py                 # Figure 3
+
+# 5. External evaluation in LiMT (arterial phase only); LiMT files in limt/data/{ct,cls_labels.csv}
+python scripts/preprocess/prep_limt.py limt/data/ct limt/nii_las                       # -> limt/nii_las/art/
+(cd damo-radar/RADAR_inference && python inference_feat.py --img_dir ../../limt/nii_las/art \
+   --save_dir ../../limt/results_radar_feat --save_tag art)
+python scripts/inference/merlin_infer.py limt/nii_las limt/results_merlin               # -> merlin_art.npz
+export LIMT_DIR=limt MCT_LABELS=mctlt/labels_all.csv
+python scripts/analysis/limt_eval.py                      # Table 2 (RADAR); writes limt/limt_eval_preds.csv
+python scripts/analysis/limt_eval_merlin.py               # Table 2 (Merlin); writes limt/limt_eval_merlin_preds.csv
+python scripts/analysis/fig_limt.py                       # Figure 4
 ```
 
 ## Notes
